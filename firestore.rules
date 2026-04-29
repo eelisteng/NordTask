@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isVerified() && getUserData().access == 'Admin';
+    }
+
+    function isEditor() {
+      return isVerified() && (getUserData().access == 'Admin' || getUserData().access == 'Editor');
+    }
+
+    // User Profile Rules
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isSignedIn() && (request.auth.uid == userId || isAdmin()) && (
+        isAdmin() || (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['access', 'role', 'id'])
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Task Rules
+    match /tasks/{taskId} {
+      allow read: if isSignedIn();
+      allow create: if isEditor();
+      allow update: if isEditor() && (
+        // Ensure immutable ID and prevent swapping IDs
+        (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['id', 'createdAt']))
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Notification Rules
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && 
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']);
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Invoice Rules
+    match /invoices/{invoiceId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+    }
+    
+    // Activity Rules
+    match /activities/{activityId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+    }
+    
+    // System Connection Test
+    match /system/connection_test {
+      allow read: if true;
+    }
+  }
+}

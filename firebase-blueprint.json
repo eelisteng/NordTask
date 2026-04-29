@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "System user profile including PII and role data.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "avatar": { "type": "string" },
+        "role": { "type": "string" },
+        "status": { "type": "string" },
+        "access": { "type": "string", "enum": ["Admin", "Editor", "Viewer"] },
+        "category": { "type": "string" },
+        "bio": { "type": "string" },
+        "timezone": { "type": "string" },
+        "preferences": {
+          "type": "object",
+          "properties": {
+            "theme": { "type": "string", "enum": ["light", "dark", "system"] },
+            "emailNotifications": { "type": "boolean" },
+            "pushNotifications": { "type": "boolean" },
+            "dataCollection": { "type": "boolean" }
+          }
+        },
+        "subscription": {
+          "type": "object",
+          "properties": {
+            "plan": { "type": "string" },
+            "status": { "type": "string" },
+            "nextBillingDate": { "type": "string" }
+          }
+        },
+        "paymentMethod": {
+          "type": "object",
+          "properties": {
+            "last4": { "type": "string" },
+            "brand": { "type": "string" },
+            "expiry": { "type": "string" }
+          }
+        }
+      },
+      "required": ["id", "name", "email", "access"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Financial record of service payment.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "date": { "type": "string" },
+        "amount": { "type": "string" },
+        "status": { "type": "string" },
+        "url": { "type": "string" }
+      },
+      "required": ["id", "userId", "date", "amount", "status"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "A workflow protocol item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["todo", "in-progress", "review", "done"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+        "assigneeId": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "tags": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "status", "priority", "assigneeId", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "System alert or event log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "isRead": { "type": "boolean" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "title", "userId", "timestamp", "isRead"]
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "Activity log for user actions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "action": { "type": "string" },
+        "target": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "action", "target", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles. Sensitive data like email is stored here."
+    },
+    "/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Global task protocols."
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "User-specific notifications."
+    },
+    "/invoices/{invoiceId}": {
+      "schema": "Invoice",
+      "description": "Financial trails for users."
+    },
+    "/activities/{activityId}": {
+      "schema": "Activity",
+      "description": "Activity log stream."
+    }
+  }
+}

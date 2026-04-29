@@ -1,0 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-glacial-50: #f8fafc;
+  --color-glacial-100: #f1f5f9;
+  --color-glacial-200: #e2e8f0;
+  --color-glacial-300: #cbd5e1;
+  --color-glacial-400: #94a3b8;
+  --color-glacial-500: #64748b;
+  --color-glacial-600: #475569;
+  --color-glacial-700: #334155;
+  --color-glacial-800: #1e293b;
+  --color-glacial-900: #0f172a;
+  --color-glacial-950: #020617;
+}
+
+@layer base {
+  body {
+    @apply bg-white text-glacial-900 font-sans antialiased selection:bg-glacial-200 transition-colors duration-300;
+  }
+  
+  .dark body {
+    @apply bg-glacial-950 text-white selection:bg-glacial-800;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/70 backdrop-blur-md border border-glacial-200/50 rounded-2xl shadow-sm transition-all;
+  }
+  
+  .dark .glass-card {
+    @apply bg-glacial-900/50 border-glacial-800/50 text-white shadow-none;
+  }
+}
